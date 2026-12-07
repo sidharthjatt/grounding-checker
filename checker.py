@@ -90,22 +90,19 @@ def check_claim(claim: str, reference: str) -> dict[str, object]:
     evidence = max(sentences, key=lambda sentence: coverage(claim, sentence))
     score = coverage(claim, evidence)
 
-    # Explicit factual conflicts take priority over the lexical coverage label.
     claim_numbers = _numbers(claim)
     evidence_numbers = _numbers(evidence)
     missing_numbers = claim_numbers - evidence_numbers
-    if missing_numbers and evidence_numbers:
-        verdict = "contradicted"
-    elif missing_numbers:
-        verdict = "partial" if score >= PARTIAL_THRESHOLD else "unsupported"
-    elif score >= PARTIAL_THRESHOLD and _negated(claim) != _negated(evidence):
-        verdict = "contradicted"
-    elif score >= SUPPORTED_THRESHOLD:
-        verdict = "supported"
-    elif score >= PARTIAL_THRESHOLD:
-        verdict = "partial"
-    else:
+    if score < PARTIAL_THRESHOLD:
         verdict = "unsupported"
+    elif missing_numbers and evidence_numbers:
+        verdict = "contradicted"
+    elif _negated(claim) != _negated(evidence):
+        verdict = "contradicted"
+    elif score >= SUPPORTED_THRESHOLD and not missing_numbers:
+        verdict = "supported"
+    else:
+        verdict = "partial"
 
     return {"claim": claim, "verdict": verdict, "coverage": round(score, 3), "evidence": evidence}
 
@@ -126,7 +123,7 @@ def main() -> None:
         print(json.dumps(results, indent=2))
     else:
         for index, result in enumerate(results, start=1):
-            print(f"{str(result['verdict']).upper()} — Claim {index}: {result['claim']}")
+            print(f"{str(result['verdict']).upper()} - Claim {index}: {result['claim']}")
             print(f"  Evidence: {result['evidence']}")
             print(f"  Coverage: {result['coverage']:.3f}")
 

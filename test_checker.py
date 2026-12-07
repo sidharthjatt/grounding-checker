@@ -28,6 +28,11 @@ class CheckerTests(unittest.TestCase):
     def test_off_topic_case(self):
         self.assertEqual(self.verdict_for_case("off_topic.txt"), ["unsupported"])
 
+    def test_unrelated_number_is_unsupported_without_overlap(self):
+        result = check_claim("Our store opens at 9 every morning.", POLICY)
+        self.assertEqual(result["verdict"], "unsupported")
+        self.assertEqual(result["coverage"], 0.0)
+
     def test_number_mismatch_is_contradicted(self):
         result = check_claim("Refunds are available within 30 days of purchase.", POLICY)
         self.assertEqual(result["verdict"], "contradicted")
